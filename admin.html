@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css" />
+    <!-- ✅ EmailJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <title>Vision+ | الإدارة</title>
+    <style>
+        .admin-section {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b1a1f, #1f3a42);
+            padding: 120px 40px 60px;
+        }
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 30px;
+            padding: 40px;
+        }
+        .login-box {
+            max-width: 400px;
+            margin: 100px auto;
+            text-align: center;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 50px;
+            border: 2px solid #dce8ea;
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+        .login-box button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 50px;
+            background: #b0e0e6;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .login-box button:hover {
+            background: #1e2b2f;
+            color: #b0e0e6;
+        }
+        .admin-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .admin-tab {
+            padding: 12px 24px;
+            border-radius: 50px;
+            background: #f4f9fa;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #5a6f73;
+        }
+        .admin-tab.active {
+            background: #b0e0e6;
+            color: #1e2b2f;
+        }
+        .admin-panel { display: none; }
+        .admin-panel.active { display: block; }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .admin-table th, .admin-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .admin-table th {
+            background: #f4f9fa;
+            color: #1e2b2f;
+            position: sticky;
+            top: 0;
+        }
+        .admin-btn {
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            font-size: 0.85em;
+            margin: 2px;
+        }
+        .admin-btn.approve { background: #4CAF50; color: #fff; }
+        .admin-btn.approve:hover { background: #45a049; transform: scale(1.05); }
+        .admin-btn.reject { background: #ff6b6b; color: #fff; }
+        .admin-btn.reject:hover { background: #e55555; transform: scale(1.05); }
+        .admin-btn.view { background: #b0e0e6; color: #1e2b2f; }
+        .admin-btn.view:hover { background: #1e2b2f; color: #b0e0e6; }
+        .admin-btn.delete { background: #dc3545; color: #fff; }
+        .admin-btn.delete:hover { background: #c82333; }
+        .profile-thumb { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+        .badge-pending { background: #fff3cd; color: #856404; padding: 4px 12px; border-radius: 20px; font-size: 0.75em; }
+        .badge-approved { background: #d4edda; color: #155724; padding: 4px 12px; border-radius: 20px; font-size: 0.75em; }
+        .badge-rejected { background: #f8d7da; color: #721c24; padding: 4px 12px; border-radius: 20px; font-size: 0.75em; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: #f4f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        .stat-card .number { font-size: 2.5em; font-weight: 800; color: #b0e0e6; }
+        .stat-card .label { color: #5a6f73; font-weight: 400; }
+        .category-chip {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            background: #b0e0e6;
+            color: #1e2b2f;
+        }
+        .add-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: #f4f9fa;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        .add-form input, .add-form select {
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: 2px solid #dce8ea;
+            font-weight: 400;
+            flex: 1;
+            min-width: 150px;
+        }
+        .add-form button {
+            padding: 12px 30px;
+            border-radius: 50px;
+            background: #b0e0e6;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .add-form button:hover {
+            background: #1e2b2f;
+            color: #b0e0e6;
+        }
+        .text-edit-area {
+            padding: 20px;
+            background: #f4f9fa;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        .text-edit-area textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 15px;
+            border: 2px solid #dce8ea;
+            font-weight: 400;
+            resize: vertical;
+            margin-bottom: 10px;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .refresh-btn {
+            padding: 10px 20px;
+            border-radius: 50px;
+            background: #b0e0e6;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+        .refresh-btn:hover {
+            background: #1e2b2f;
+            color: #b0e0e6;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="index.html" class="logo">VISION+ | الإدارة</a>
+        <nav class="nav">
+            <a href="index.html">الرئيسية</a>
+            <a href="admin.html" style="color:#ff6b6b;">الإدارة</a>
+        </nav>
+    </header>
+
+    <section class="admin-section" id="admin">
+        <div class="admin-container">
+            <!-- تسجيل الدخول -->
+            <div id="admin-login">
+                <div class="login-box">
+                    <h2 style="color:#1e2b2f; margin-bottom:20px;">🔐 دخول المسؤول</h2>
+                    <input type="password" id="admin-password" placeholder="أدخل كلمة المرور" />
+                    <button onclick="loginAdmin()">دخول</button>
+                    <p style="color:#ff6b6b; margin-top:10px; font-weight:400;" id="login-error"></p>
+                </div>
+            </div>
+
+            <!-- لوحة التحكم -->
+            <div id="admin-dashboard" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:15px;">
+                    <h2 style="color:#1e2b2f;">
+                        <i class="fas fa-user-cog" style="color:#b0e0e6;"></i> لوحة التحكم
+                    </h2>
+                    <button class="refresh-btn" onclick="loadAdminData()">
+                        <i class="fas fa-sync-alt"></i> تحديث
+                    </button>
+                </div>
+                
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card"><div class="number" id="stat-total">0</div><div class="label">الإجمالي</div></div>
+                    <div class="stat-card"><div class="number" id="stat-pending">0</div><div class="label">قيد الانتظار</div></div>
+                    <div class="stat-card"><div class="number" id="stat-approved">0</div><div class="label">مفعل</div></div>
+                </div>
+                
+                <div class="admin-tabs">
+                    <button class="admin-tab active" onclick="switchTab('pending')">⏳ قيد الانتظار</button>
+                    <button class="admin-tab" onclick="switchTab('approved')">✅ مفعل</button>
+                    <button class="admin-tab" onclick="switchTab('categories')">📁 التخصصات</button>
+                    <button class="admin-tab" onclick="switchTab('texts')">✏️ النصوص</button>
+                    <button class="admin-tab" onclick="switchTab('payments')">💳 طرق الدفع</button>
+                    <button class="admin-tab" onclick="switchTab('email')">📧 إعدادات البريد</button>
+                    <button class="admin-tab" onclick="switchTab('discord')">🎮 Discord OAuth</button>
+                    <button class="admin-tab" onclick="switchTab('colors')">🎨 الألوان</button>
+                </div>
+                
+                <!-- قيد الانتظار -->
+                <div class="admin-panel active" id="panel-pending">
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead><tr><th>الصورة</th><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>التخصص</th><th>ملاحظة الدفع</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                            <tbody id="pending-table-body">
+                                <tr><td colspan="8" style="text-align:center;padding:30px;">جاري التحميل...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- مفعل -->
+                <div class="admin-panel" id="panel-approved">
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead><tr><th>الصورة</th><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>التخصص</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                            <tbody id="approved-table-body">
+                                <tr><td colspan="7" style="text-align:center;padding:30px;">جاري التحميل...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- التخصصات -->
+                <div class="admin-panel" id="panel-categories">
+                    <h3 style="color:#1e2b2f; margin-bottom:15px;">إدارة التخصصات</h3>
+                    <div class="add-form">
+                        <input type="text" id="cat-name" placeholder="اسم التخصص" />
+                        <input type="text" id="cat-icon" placeholder="الأيقونة (مثال: fa-code)" />
+                        <input type="color" id="cat-color" value="#b0e0e6" />
+                        <button onclick="addCategory()"><i class="fas fa-plus"></i> إضافة</button>
+                    </div>
+                    <div id="categories-list"></div>
+                </div>
+                
+                <!-- النصوص -->
+                <div class="admin-panel" id="panel-texts">
+                    <h3 style="color:#1e2b2f; margin-bottom:15px;">تعديل النصوص</h3>
+                    <div class="text-edit-area">
+                        <label style="font-weight:600;">العنوان الرئيسي:</label>
+                        <input type="text" id="edit-hero-title" style="width:100%; padding:12px; border-radius:50px; border:2px solid #dce8ea; margin-bottom:10px;" />
+                        
+                        <label style="font-weight:600;">النص الفرعي:</label>
+                        <input type="text" id="edit-hero-subtitle" style="width:100%; padding:12px; border-radius:50px; border:2px solid #dce8ea; margin-bottom:10px;" />
+                        
+                        <label style="font-weight:600;">رسالة الانتظار:</label>
+                        <textarea id="edit-waiting-text" rows="3" style="width:100%; padding:12px; border-radius:15px; border:2px solid #dce8ea; font-weight:400; resize:vertical; margin-bottom:10px;"></textarea>
+
+                        <label style="font-weight:600;">عنوان قسم المميزين (الموهوبين):</label>
+                        <input type="text" id="edit-viral-title" style="width:100%; padding:12px; border-radius:50px; border:2px solid #dce8ea; margin-bottom:10px;" />
+
+                        <label style="font-weight:600;">النص السفلي لقسم المميزين:</label>
+                        <input type="text" id="edit-viral-note" placeholder="مثال: أفضل المواهب المختارة من فريقنا" style="width:100%; padding:12px; border-radius:50px; border:2px solid #dce8ea; margin-bottom:10px;" />
+                        
+                        <label style="font-weight:600;">نص التذييل:</label>
+                        <input type="text" id="edit-footer-text" style="width:100%; padding:12px; border-radius:50px; border:2px solid #dce8ea; margin-bottom:10px;" />
+                        
+                        <button onclick="saveTexts()" style="padding:12px 30px; border-radius:50px; background:#b0e0e6; border:none; font-weight:700; cursor:pointer;">
+                            <i class="fas fa-save"></i> حفظ النصوص
+                        </button>
+                    </div>
+                </div>
+
+                <!-- طرق الدفع -->
+                <div class="admin-panel" id="panel-payments">
+                    <h3 style="color:#1e2b2f; margin-bottom:15px;">إدارة طرق الدفع</h3>
+                    <p style="color:#5a6f73; font-weight:400; margin-bottom:15px;">هذه الأكواد/الأرقام هي ما يظهر للمستخدم عند الدفع في صفحة "حسابي".</p>
+                    <div id="payment-methods-list"></div>
+                    <div class="add-form" style="margin-top:20px;">
+                        <input type="text" id="new-pm-key" placeholder="المعرّف (مثال: ccp)" />
+                        <input type="text" id="new-pm-label" placeholder="الاسم الظاهر (مثال: CCP)" />
+                        <input type="text" id="new-pm-value" placeholder="الرقم/الكود" />
+                        <button onclick="addPaymentMethod()"><i class="fas fa-plus"></i> إضافة طريقة دفع</button>
+                    </div>
+                </div>
+
+                <!-- إعدادات البريد (EmailJS) -->
+                <div class="admin-panel" id="panel-email">
+                    <h3 style="color:#1e2b2f; margin-bottom:15px;">إعدادات إشعارات البريد الإلكتروني (EmailJS)</h3>
+                    <p style="color:#5a6f73; font-weight:400; margin-bottom:15px;">
+                        عدّل هذه القيم من هنا بدل التعديل داخل الكود مباشرة. احصل عليها من لوحة تحكم
+                        <a href="https://dashboard.emailjs.com" target="_blank" style="color:#b0e0e6;">EmailJS</a>.
+                    </p>
+                    <div class="email-config-grid">
+                        <div>
+                            <label>Public Key:</label>
+                            <input type="text" id="email-public-key" placeholder="مثال: CKWFEy1mLeWLKlkkC" />
+                        </div>
+                        <div>
+                            <label>Service ID:</label>
+                            <input type="text" id="email-service-id" placeholder="مثال: service_y29ncb9" />
+                        </div>
+                        <div>
+                            <label>Template ID:</label>
+                            <input type="text" id="email-template-id" placeholder="مثال: template_w2nxpda" />
+                        </div>
+                        <button onclick="saveEmailConfig()" style="padding:12px 30px; border-radius:50px; background:#b0e0e6; border:none; font-weight:700; cursor:pointer; width:fit-content;">
+                            <i class="fas fa-save"></i> حفظ إعدادات البريد
+                        </button>
+                    </div>
+                </div>
+
+                <!-- إعدادات Discord OAuth -->
+                <div class="admin-panel" id="panel-discord">
+                    <h3 style="color:#1e2b2f; margin-bottom:15px;">إعدادات تسجيل الدخول عبر Discord</h3>
+                    <p style="color:#5a6f73; font-weight:400; margin-bottom:15px;">
+                        أنشئ تطبيقاً على
+                        <a href="https://discord.com/developers/applications" target="_blank" style="color:#b0e0e6;">Discord Developer Portal</a>
+                        وضع القيم هنا. الـ Client Secret يوضع فقط في إعدادات Cloud Function (functions/index.js) ولا يُكتب هنا أبداً لأسباب أمنية.
+                    </p>
+                    <div class="email-config-grid">
+                        <div>
+                            <label>Client ID:</label>
+                            <input type="text" id="discord-client-id" placeholder="Discord Application Client ID" />
+                        </div>
+                        <div>
+                            <label>Redirect URI (رابط صفحة حسابي):</label>
+                            <input type="text" id="discord-redirect-uri" placeholder="https://yourdomain.com/yourpage.html" />
+                        </div>
+                        <div>
+                            <label>رابط Cloud Function (discordAuth):</label>
+                            <input type="text" id="discord-function-url" placeholder="https://REGION-PROJECT.cloudfunctions.net/discordAuth" />
+                        </div>
+                        <button onclick="saveDiscordConfig()" style="padding:12px 30px; border-radius:50px; background:#b0e0e6; border:none; font-weight:700; cursor:pointer; width:fit-content;">
+                            <i class="fas fa-save"></i> حفظ إعدادات Discord
+                        </button>
+                    </div>
+                </div>
+
+                <!-- الألوان -->
+                <div class="admin-panel" id="panel-colors">
+                    <h3 style="color:#1e2b2f; margin-bottom:15px;">ألوان الموقع</h3>
+                    <p style="color:#5a6f73; font-weight:400; margin-bottom:15px;">يتم تطبيق هذه الألوان تلقائياً على كامل صفحات الموقع فور الحفظ.</p>
+                    <div class="color-settings-grid">
+                        <div class="color-setting-item">
+                            <label>اللون الأساسي (Primary)</label>
+                            <input type="color" id="color-primary" value="#b0e0e6" />
+                        </div>
+                        <div class="color-setting-item">
+                            <label>اللون الأساسي الفاتح</label>
+                            <input type="color" id="color-primaryLight" value="#d4f0f5" />
+                        </div>
+                        <div class="color-setting-item">
+                            <label>اللون الداكن الرئيسي</label>
+                            <input type="color" id="color-dark" value="#1e2b2f" />
+                        </div>
+                        <div class="color-setting-item">
+                            <label>اللون الداكن 2 (خلفيات)</label>
+                            <input type="color" id="color-dark2" value="#0b1a1f" />
+                        </div>
+                        <div class="color-setting-item">
+                            <label>اللون الداكن 3 (تدرّج)</label>
+                            <input type="color" id="color-dark3" value="#1f3a42" />
+                        </div>
+                        <div class="color-setting-item">
+                            <label>لون النص الثانوي</label>
+                            <input type="color" id="color-textMuted" value="#5a6f73" />
+                        </div>
+                        <div class="color-setting-item">
+                            <label>لون الخلفية الفاتحة</label>
+                            <input type="color" id="color-bgLight" value="#f4f9fa" />
+                        </div>
+                    </div>
+                    <button onclick="saveColors()" style="margin-top:20px; padding:12px 30px; border-radius:50px; background:#b0e0e6; border:none; font-weight:700; cursor:pointer;">
+                        <i class="fas fa-save"></i> حفظ الألوان وتطبيقها على الموقع
+                    </button>
+                    <button onclick="resetColors()" style="margin-top:20px; margin-right:10px; padding:12px 30px; border-radius:50px; background:#eee; border:none; font-weight:700; cursor:pointer;">
+                        <i class="fas fa-undo"></i> استعادة الألوان الافتراضية
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>عن المنصة</h3>
+                <p>Vision+ منصة تجمع بين الموهوبين والعملاء</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>جميع الحقوق محفوظة © 2026 Vision+</p>
+        </div>
+    </footer>
+
+    <script src="firebase-config.js"></script>
+    <script src="common.js"></script>
+    <script src="admin-script.js"></script>
+</body>
+</html>
